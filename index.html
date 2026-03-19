@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+  text-align: center;
+}
+
+.container {
+  max-width: 700px;
+  margin: 30px auto;
+}
+
+.quiz-box {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  animation: fadeIn 0.5s ease;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  background: #007BFF;
+  color: white;
+  font-size: 16px;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0056b3;
+  transform: scale(1.05);
+}
+
+.correct {
+  color: green;
+}
+
+.wrong {
+  color: red;
+}
+
+#timer {
+  color: red;
+  margin-bottom: 10px;
+}
+
+.review {
+  text-align: left;
+  margin-top: 20px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="quiz-box">
+    <div id="timer">Time: 10</div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { question: "HTML stands for?", options: ["Hyper Text Markup Language", "High Text Machine Language", "Hyper Tool Multi Language"], answer: 0 },
+  { question: "CSS is used for?", options: ["Styling", "Programming", "Database"], answer: 0 },
+  { question: "JavaScript is?", options: ["Programming Language", "Styling Language", "Database"], answer: 0 },
+  { question: "Which tag is used for links?", options: ["anchor tag", "paragraph tag", "header tag"], answer: 0 },
+  { question: "Which property changes text color?", options: ["font", "color", "background"], answer: 1 },
+  { question: "Which is a JS framework?", options: ["React", "HTML", "CSS"], answer: 0 },
+  { question: "Which symbol is used for comments in JS?", options: ["**", "##", "//"], answer: 2}
+];
+
+let current = 0;
+let score = 0;
+let timeLeft = 10;
+let timer;
+let userAnswers = [];
+
+/* LOAD QUESTION */
+function loadQuestion() {
+  resetTimer();
+  document.getElementById("question").innerText = questions[current].question;
+
+  let optionsHTML = "";
+  questions[current].options.forEach((opt, index) => {
+    optionsHTML += `<button onclick="selectAnswer(${index})">${opt}</button>`;
+  });
+
+  document.getElementById("options").innerHTML = optionsHTML;
+}
+
+/* TIMER */
+function startTimer() {
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("timer").innerText = "Time: " + timeLeft;
+
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      userAnswers.push(-1); // no answer
+      nextQuestion();
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(timer);
+  timeLeft = 10;
+  document.getElementById("timer").innerText = "Time: " + timeLeft;
+  startTimer();
+}
+
+/* ANSWER */
+function selectAnswer(index) {
+  userAnswers.push(index);
+
+  if (index === questions[current].answer) {
+    score++;
+  }
+
+  nextQuestion();
+}
+
+/* NEXT */
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+/* RESULT + REVIEW */
+function showResult() {
+  clearInterval(timer);
+
+  let reviewHTML = "";
+
+  questions.forEach((q, i) => {
+    let userAns = userAnswers[i];
+    let correctAns = q.answer;
+
+    if (userAns === correctAns) {
+      reviewHTML += `<p class="correct">Q${i+1}: ${q.question} ✅ Correct</p>`;
+    } else {
+      let userText = userAns === -1 ? "No Answer" : q.options[userAns];
+      reviewHTML += `<p class="wrong">
+        Q${i+1}: ${q.question} ❌ Wrong <br>
+        Your Answer: ${userText} <br>
+        Correct Answer: ${q.options[correctAns]}
+      </p>`;
+    }
+  });
+
+  document.querySelector(".quiz-box").innerHTML = `
+    <h2>🎉 Hey, you successfully did it!</h2>
+    <p>Your Score: ${score} / ${questions.length}</p>
+    <div class="review">${reviewHTML}</div>
+    <button onclick="restartQuiz()">Restart Quiz</button>
+  `;
+}
+
+/* RESTART */
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  userAnswers = [];
+  loadQuestion();
+}
+
+/* INIT */
+loadQuestion();
+</script>
+
+</body>
+</html>
